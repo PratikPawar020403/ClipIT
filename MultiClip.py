@@ -613,8 +613,10 @@ def register_hotkeys():
     for i in range(1, 10):
         keyboard.add_hotkey(f"ctrl+shift+{i}", lambda n=i: save_to_slot(n), suppress=True)
         keyboard.add_hotkey(f"alt+shift+{i}", lambda n=i: paste_from_slot(n), suppress=True)
+        keyboard.add_hotkey(f"ctrl+alt+{i}", lambda n=i: paste_from_slot(n), suppress=True)
     keyboard.add_hotkey("ctrl+shift+0", lambda: save_to_slot(0), suppress=True)
     keyboard.add_hotkey("alt+shift+0", lambda: paste_from_slot(0), suppress=True)
+    keyboard.add_hotkey("ctrl+alt+0", lambda: paste_from_slot(0), suppress=True)
     keyboard.add_hotkey(OPEN_POPUP_HOTKEY, show_popup_threadsafe, suppress=True)
 
 
