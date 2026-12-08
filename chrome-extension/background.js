@@ -26,8 +26,14 @@ async function setLocalSlot(slot, text) {
   await chrome.storage.local.set({ slots });
 }
 
+async function isSyncEnabled() {
+  const res = await chrome.storage.local.get("syncDesktop");
+  return Boolean(res.syncDesktop);
+}
+
 async function saveSlot(slot, text) {
   await setLocalSlot(slot, text);
+  if (!(await isSyncEnabled())) return;
   try {
     await fetchWithTimeout(`${API_BASE}/slots/${slot}`, {
       method: "PUT",
@@ -40,17 +46,19 @@ async function saveSlot(slot, text) {
 }
 
 async function loadSlot(slot) {
-  try {
-    const resp = await fetchWithTimeout(`${API_BASE}/slots`);
-    if (resp.ok) {
-      const data = await resp.json();
-      if (data.slots && typeof data.slots[String(slot)] === "string") {
-        await chrome.storage.local.set({ slots: data.slots });
-        return data.slots[String(slot)];
+  if (await isSyncEnabled()) {
+    try {
+      const resp = await fetchWithTimeout(`${API_BASE}/slots`);
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data.slots && typeof data.slots[String(slot)] === "string") {
+          await chrome.storage.local.set({ slots: data.slots });
+          return data.slots[String(slot)];
+        }
       }
+    } catch {
+      // Fallback to local storage.
     }
-  } catch {
-    // Fallback to local storage.
   }
   const slots = await getLocalSlots();
   return slots[String(slot)] || "";

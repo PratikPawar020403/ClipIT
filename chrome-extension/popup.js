@@ -7,6 +7,7 @@ const statusBar = document.getElementById("statusBar");
 const combineBtn = document.getElementById("combineBtn");
 const uncheckBtn = document.getElementById("uncheckBtn");
 
+let syncEnabled = false;
 let desktopOnline = false;
 let slotsState = {};
 const checkboxes = {};
@@ -34,25 +35,33 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 600) {
 }
 
 async function loadSlots() {
-  try {
-    const resp = await fetchWithTimeout(`${API_BASE}/slots`);
-    if (resp.ok) {
-      const data = await resp.json();
-      desktopOnline = true;
-      slotsState = data.slots || {};
-      await chrome.storage.local.set({ slots: slotsState });
-      syncBadge.textContent = "Desktop Synced";
-      syncBadge.className = "badge badge-online";
-      return;
+  const res = await chrome.storage.local.get(["slots", "syncDesktop"]);
+  syncEnabled = Boolean(res.syncDesktop);
+
+  if (syncEnabled) {
+    try {
+      const resp = await fetchWithTimeout(`${API_BASE}/slots`);
+      if (resp.ok) {
+        const data = await resp.json();
+        desktopOnline = true;
+        slotsState = data.slots || {};
+        await chrome.storage.local.set({ slots: slotsState });
+        syncBadge.textContent = "Desktop Synced";
+        syncBadge.className = "badge badge-online";
+        return;
+      }
+    } catch {
+      // Desktop app not running
     }
-  } catch {
-    // Desktop app not running
+    desktopOnline = false;
+    syncBadge.textContent = "Sync: Offline";
+    syncBadge.className = "badge badge-offline";
+  } else {
+    desktopOnline = false;
+    syncBadge.textContent = "Independent";
+    syncBadge.className = "badge badge-independent";
   }
 
-  desktopOnline = false;
-  syncBadge.textContent = "Local Only";
-  syncBadge.className = "badge badge-offline";
-  const res = await chrome.storage.local.get("slots");
   slotsState = res.slots || {};
   for (let i = 0; i < NUM_SLOTS; i++) {
     if (typeof slotsState[String(i)] !== "string") slotsState[String(i)] = "";
@@ -62,7 +71,7 @@ async function loadSlots() {
 async function saveSlot(n, text) {
   slotsState[String(n)] = text;
   await chrome.storage.local.set({ slots: slotsState });
-  if (desktopOnline) {
+  if (syncEnabled && desktopOnline) {
     try {
       await fetchWithTimeout(`${API_BASE}/slots/${n}`, {
         method: "PUT",
@@ -71,7 +80,7 @@ async function saveSlot(n, text) {
       });
     } catch {
       desktopOnline = false;
-      syncBadge.textContent = "Local Only";
+      syncBadge.textContent = "Sync: Offline";
       syncBadge.className = "badge badge-offline";
     }
   }
@@ -82,7 +91,7 @@ async function clearSlot(n) {
   textareas[n].value = "";
   metaLabels[n].textContent = formatMeta("");
   await chrome.storage.local.set({ slots: slotsState });
-  if (desktopOnline) {
+  if (syncEnabled && desktopOnline) {
     try {
       await fetchWithTimeout(`${API_BASE}/slots/${n}`, { method: "DELETE" });
     } catch {
@@ -272,12 +281,27 @@ uncheckBtn.addEventListener("click", () => {
   setStatus("Unchecked all slots");
 });
 
+syncBadge.addEventListener("click", async () => {
+  await chrome.storage.local.set({ syncDesktop: !syncEnabled });
+  await loadSlots();
+  renderSlots();
+  setStatus(
+    !syncEnabled
+      ? "Independent mode (browser-only storage)"
+      : desktopOnline
+        ? "Synced with MultiClip desktop app"
+        : "Sync enabled, but desktop app is offline"
+  );
+});
+
 (async () => {
   await loadSlots();
   renderSlots();
   setStatus(
-    desktopOnline
-      ? "Synced with MultiClip desktop app"
-      : "Desktop app offline — using local browser storage"
+    !syncEnabled
+      ? "Independent mode (browser-only storage)"
+      : desktopOnline
+        ? "Synced with MultiClip desktop app"
+        : "Sync enabled, but desktop app is offline"
   );
 })();

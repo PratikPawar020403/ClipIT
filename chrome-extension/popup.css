@@ -40,6 +40,14 @@ body {
   font-weight: 600;
   padding: 3px 8px;
   border-radius: 999px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.badge-independent {
+  background: #eaeef2;
+  color: #24292f;
+  border-color: #d0d7de;
 }
 
 .badge-online {
