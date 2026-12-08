@@ -25,7 +25,7 @@ import keyboard
 import pyperclip
 import pystray
 from pystray import MenuItem as item
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageTk
 
 # ---------------------------------------------------------------------------
 # Config
@@ -379,6 +379,11 @@ def open_popup():
     root.geometry("680x560")
     root.minsize(640, 420)
     root.attributes("-topmost", True)
+    try:
+        root._icon_photo = ImageTk.PhotoImage(make_icon_image(64))
+        root.iconphoto(True, root._icon_photo)
+    except Exception:
+        pass
 
     outer = ttk.Frame(root, padding=10)
     outer.pack(fill="both", expand=True)
@@ -616,7 +621,20 @@ def register_hotkeys():
 # ---------------------------------------------------------------------------
 # Tray icon
 # ---------------------------------------------------------------------------
-def make_icon_image():
+def _resource_path(filename):
+    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base, filename)
+
+
+def make_icon_image(size=64):
+    favicon_path = _resource_path("favicon.png")
+    if os.path.exists(favicon_path):
+        try:
+            return Image.open(favicon_path).convert("RGBA").resize(
+                (size, size), Image.Resampling.LANCZOS
+            )
+        except Exception:
+            pass
     img = Image.new("RGB", (64, 64), "#2b2b2b")
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([6, 6, 58, 58], radius=12, fill="#4a90d9")
