@@ -119,10 +119,18 @@
         if (!text) return;
         e.preventDefault();
         e.stopPropagation();
-        chrome.runtime.sendMessage({ type: "SAVE_SLOT", slot, text }, () => {
-          void chrome.runtime.lastError;
-          showToast(`MultiClip: Saved to Slot ${slot}`);
-        });
+        if (typeof chrome === "undefined" || !chrome.runtime || !chrome.runtime.id) {
+          showToast("MultiClip updated — refresh this tab");
+          return;
+        }
+        try {
+          chrome.runtime.sendMessage({ type: "SAVE_SLOT", slot, text }, () => {
+            void chrome.runtime?.lastError;
+            showToast(`MultiClip: Saved to Slot ${slot}`);
+          });
+        } catch {
+          showToast("MultiClip updated — refresh this tab");
+        }
         return;
       }
 
@@ -130,19 +138,27 @@
       if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
         e.stopPropagation();
-        chrome.runtime.sendMessage({ type: "LOAD_SLOT", slot }, (resp) => {
-          void chrome.runtime.lastError;
-          const text = resp && resp.text ? resp.text : "";
-          if (!text) {
-            showToast(`MultiClip: Slot ${slot} is empty`);
-            return;
-          }
-          const ok = insertTextIntoPage(text);
-          if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).catch(() => {});
-            showToast(`MultiClip: Copied Slot ${slot} (press Ctrl+V)`);
-          }
-        });
+        if (typeof chrome === "undefined" || !chrome.runtime || !chrome.runtime.id) {
+          showToast("MultiClip updated — refresh this tab");
+          return;
+        }
+        try {
+          chrome.runtime.sendMessage({ type: "LOAD_SLOT", slot }, (resp) => {
+            void chrome.runtime?.lastError;
+            const text = resp && resp.text ? resp.text : "";
+            if (!text) {
+              showToast(`MultiClip: Slot ${slot} is empty`);
+              return;
+            }
+            const ok = insertTextIntoPage(text);
+            if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).catch(() => {});
+              showToast(`MultiClip: Copied Slot ${slot} (press Ctrl+V)`);
+            }
+          });
+        } catch {
+          showToast("MultiClip updated — refresh this tab");
+        }
       }
     },
     true
