@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+dist/
+build/
+*.spec
+.venv/
+venv/
+.env
+debug_hotkeys.py
+test_args.py
+test_tray_thread.py

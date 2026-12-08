@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MultiClip</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div>
+      <h1>MultiClip</h1>
+      <p class="subtitle">Slots 0–9 · edits auto-save</p>
+    </div>
+    <span id="syncBadge" class="badge badge-offline" title="Desktop app connection status">Local Only</span>
+  </header>
+
+  <main id="slotsContainer" class="slots"></main>
+
+  <footer class="footer">
+    <div class="footer-actions">
+      <button id="combineBtn" class="btn btn-primary">Combine Selected → Clipboard</button>
+      <button id="uncheckBtn" class="btn btn-ghost">Uncheck All</button>
+    </div>
+    <div id="statusBar" class="status">Ready</div>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
