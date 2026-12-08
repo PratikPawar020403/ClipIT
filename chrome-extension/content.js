@@ -117,10 +117,18 @@
 
   let toastTimer = null;
   function showToast(msg) {
-    if (!document.body) return;
-    let el = document.getElementById("multiclip-toast");
+    let targetDoc = document;
+    try {
+      if (window.top && window.top.document && window.top.document.body) {
+        targetDoc = window.top.document;
+      }
+    } catch {
+      // Cross-origin iframe: fall back to current frame document
+    }
+    if (!targetDoc.body) return;
+    let el = targetDoc.getElementById("multiclip-toast");
     if (!el) {
-      el = document.createElement("div");
+      el = targetDoc.createElement("div");
       el.id = "multiclip-toast";
       Object.assign(el.style, {
         position: "fixed",
@@ -138,7 +146,7 @@
         opacity: "0",
         transition: "opacity 0.15s ease"
       });
-      document.body.appendChild(el);
+      targetDoc.body.appendChild(el);
     }
     el.textContent = msg;
     el.style.opacity = "1";
@@ -213,25 +221,41 @@
       // Copy: Ctrl+Q then 0-9 (or held together)
       if (pendingAction === "copy") {
         clearPending();
-        const text = getPageSelection();
+        let text = getPageSelection();
         e.preventDefault();
         e.stopPropagation();
-        if (!text) {
-          showToast("MultiClip: Nothing selected");
-          return;
+
+        const saveText = (val) => {
+          if (!val) {
+            showToast("MultiClip: Nothing selected");
+            return;
+          }
+          if (typeof chrome === "undefined" || !chrome.runtime || !chrome.runtime.id) {
+            showToast("MultiClip updated — refresh this tab");
+            return;
+          }
+          try {
+            chrome.runtime.sendMessage({ type: "SAVE_SLOT", slot, text: val }, () => {
+              void chrome.runtime?.lastError;
+              showToast(`MultiClip: Saved to Slot ${slot}`);
+            });
+          } catch {
+            showToast("MultiClip updated — refresh this tab");
+          }
+        };
+
+        if (!text && location.hostname === "docs.google.com") {
+          try {
+            document.execCommand("copy");
+            if (navigator.clipboard && navigator.clipboard.readText) {
+              navigator.clipboard.readText().then(saveText).catch(() => saveText(""));
+              return;
+            }
+          } catch {
+            // ignore
+          }
         }
-        if (typeof chrome === "undefined" || !chrome.runtime || !chrome.runtime.id) {
-          showToast("MultiClip updated — refresh this tab");
-          return;
-        }
-        try {
-          chrome.runtime.sendMessage({ type: "SAVE_SLOT", slot, text }, () => {
-            void chrome.runtime?.lastError;
-            showToast(`MultiClip: Saved to Slot ${slot}`);
-          });
-        } catch {
-          showToast("MultiClip updated — refresh this tab");
-        }
+        saveText(text);
         return;
       }
 
