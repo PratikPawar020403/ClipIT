@@ -128,6 +128,12 @@ function insertTextIntoPage(text) {
   }
 
   if (active.isContentEditable) {
+    active.focus();
+    const before = active.textContent || "";
+    const inserted = document.execCommand("insertText", false, text);
+    if (inserted && (active.textContent || "") !== before) {
+      return true;
+    }
     try {
       const dt = new DataTransfer();
       dt.setData("text/plain", text);
@@ -136,14 +142,14 @@ function insertTextIntoPage(text) {
         bubbles: true,
         cancelable: true
       });
-      const notCanceled = active.dispatchEvent(pasteEvent);
-      if (!notCanceled) {
+      active.dispatchEvent(pasteEvent);
+      if ((active.textContent || "") !== before) {
         return true;
       }
     } catch {
-      // Fallback to execCommand below
+      // ignore
     }
-    return document.execCommand("insertText", false, text);
+    return inserted;
   }
 
   return false;

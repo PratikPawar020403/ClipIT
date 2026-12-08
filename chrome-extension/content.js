@@ -24,11 +24,16 @@
     return window.getSelection ? window.getSelection().toString() : "";
   }
 
-  function insertTextIntoPage(text) {
+  function getDeepActiveElement() {
     let active = document.activeElement;
     while (active && active.shadowRoot && active.shadowRoot.activeElement) {
       active = active.shadowRoot.activeElement;
     }
+    return active;
+  }
+
+  function insertTextIntoPage(text, targetEl) {
+    let active = targetEl || getDeepActiveElement();
     if (!active || active === document.body || active === document.documentElement) {
       return false;
     }
@@ -43,6 +48,7 @@
       (active.tagName === "INPUT" &&
         !nonTextInputTypes.has((active.type || "text").toLowerCase()))
     ) {
+      active.focus();
       const start = active.selectionStart ?? active.value.length;
       const end = active.selectionEnd ?? active.value.length;
       active.setRangeText(text, start, end, "end");
@@ -52,6 +58,12 @@
     }
 
     if (active.isContentEditable) {
+      active.focus();
+      const before = active.textContent || "";
+      const inserted = document.execCommand("insertText", false, text);
+      if (inserted && (active.textContent || "") !== before) {
+        return true;
+      }
       try {
         const dt = new DataTransfer();
         dt.setData("text/plain", text);
@@ -60,14 +72,14 @@
           bubbles: true,
           cancelable: true
         });
-        const notCanceled = active.dispatchEvent(pasteEvent);
-        if (!notCanceled) {
+        active.dispatchEvent(pasteEvent);
+        if ((active.textContent || "") !== before) {
           return true;
         }
       } catch {
-        // Fallback to execCommand below
+        // ignore
       }
-      return document.execCommand("insertText", false, text);
+      return inserted;
     }
 
     return false;
@@ -138,6 +150,7 @@
       if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
         e.stopPropagation();
+        const targetEl = getDeepActiveElement();
         if (typeof chrome === "undefined" || !chrome.runtime || !chrome.runtime.id) {
           showToast("MultiClip updated — refresh this tab");
           return;
@@ -150,8 +163,10 @@
               showToast(`MultiClip: Slot ${slot} is empty`);
               return;
             }
-            const ok = insertTextIntoPage(text);
-            if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+            const ok = insertTextIntoPage(text, targetEl);
+            if (ok) {
+              showToast(`MultiClip: Pasted Slot ${slot}`);
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(text).catch(() => {});
               showToast(`MultiClip: Copied Slot ${slot} (press Ctrl+V)`);
             }
