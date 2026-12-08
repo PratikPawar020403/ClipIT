@@ -17,7 +17,7 @@ A "MC" icon appears in your system tray (you may need to click the little ^ arro
 
 | Action | Hotkey |
 |---|---|
-| Save current selection to slot N | Ctrl+Shift+N (N = 1-9, and Ctrl+Shift+0 for slot 0) |
+| Save current selection to slot N | Ctrl+Alt+N (N = 1-9, and Ctrl+Alt+0 for slot 0) |
 | Paste slot N | Alt+Shift+N (and Alt+Shift+0 for slot 0) |
 | Open the MultiClip window | Ctrl+Alt+M, or click the tray icon |
 
@@ -59,7 +59,7 @@ The `chrome-extension/` folder provides a Manifest V3 browser extension that syn
 1. Open `chrome://extensions` (or `edge://extensions`).
 2. Enable **Developer mode** (top right).
 3. Click **Load unpacked** and select the `chrome-extension` folder.
-4. Extension shortcuts (work on all webpages for slots `0–9`): `Ctrl+Shift+0..9` (copy selection), `Alt+Shift+0..9` (paste into active field), and `Alt+Shift+M` (open popup).
+4. Extension shortcuts (work on all webpages for slots `0–9`): `Ctrl+Alt+0..9` (copy selection), `Alt+Shift+0..9` (paste into active field), and `Alt+Shift+M` (open popup).
 
 ## Known limitations
 
