@@ -24,10 +24,40 @@
     return window.getSelection ? window.getSelection().toString() : "";
   }
 
+  let lastFocusedEditable = null;
+
+  function isEditableElement(el) {
+    if (!el || el === document.body || el === document.documentElement) return false;
+    const nonTextInputTypes = new Set([
+      "button", "checkbox", "color", "file", "hidden",
+      "image", "radio", "range", "reset", "submit"
+    ]);
+    if (el.tagName === "TEXTAREA") return true;
+    if (el.tagName === "INPUT") {
+      return !nonTextInputTypes.has((el.type || "text").toLowerCase());
+    }
+    return Boolean(el.isContentEditable);
+  }
+
+  document.addEventListener(
+    "focusin",
+    (e) => {
+      const target = e.composedPath ? e.composedPath()[0] : e.target;
+      if (isEditableElement(target)) {
+        lastFocusedEditable = target;
+      }
+    },
+    true
+  );
+
   function getDeepActiveElement() {
     let active = document.activeElement;
     while (active && active.shadowRoot && active.shadowRoot.activeElement) {
       active = active.shadowRoot.activeElement;
+    }
+    if (isEditableElement(active)) return active;
+    if (lastFocusedEditable && lastFocusedEditable.isConnected) {
+      return lastFocusedEditable;
     }
     return active;
   }
@@ -116,6 +146,18 @@
     toastTimer = setTimeout(() => {
       el.style.opacity = "0";
     }, 1400);
+  }
+
+  if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage) {
+    chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+      if (msg && msg.type === "PASTE_TEXT" && typeof msg.text === "string") {
+        const targetEl = getDeepActiveElement();
+        const ok = insertTextIntoPage(msg.text, targetEl);
+        sendResponse({ ok });
+        return false;
+      }
+      return false;
+    });
   }
 
   window.addEventListener(

@@ -166,6 +166,15 @@ async function pasteToActiveTab(n) {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab && tab.id) {
+      try {
+        const resp = await chrome.tabs.sendMessage(tab.id, { type: "PASTE_TEXT", text });
+        if (resp && resp.ok) {
+          window.close();
+          return;
+        }
+      } catch {
+        // Fallback to executeScript if content script isn't active
+      }
       const results = await chrome.scripting.executeScript({
         target: { tabId: tab.id, allFrames: true },
         func: insertTextIntoPage,
