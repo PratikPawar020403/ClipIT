@@ -153,7 +153,9 @@
       if (msg && msg.type === "PASTE_TEXT" && typeof msg.text === "string") {
         const targetEl = getDeepActiveElement();
         const ok = insertTextIntoPage(msg.text, targetEl);
-        sendResponse({ ok });
+        if (ok) {
+          sendResponse({ ok: true });
+        }
         return false;
       }
       return false;
