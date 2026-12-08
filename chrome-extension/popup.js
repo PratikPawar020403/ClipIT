@@ -93,13 +93,22 @@ async function clearSlot(n) {
 }
 
 function insertTextIntoPage(text) {
-  const active = document.activeElement;
-  if (!active) return false;
+  let active = document.activeElement;
+  while (active && active.shadowRoot && active.shadowRoot.activeElement) {
+    active = active.shadowRoot.activeElement;
+  }
+  if (!active || active === document.body || active === document.documentElement) {
+    return false;
+  }
+
+  const nonTextInputTypes = new Set([
+    "button", "checkbox", "color", "file", "hidden",
+    "image", "radio", "range", "reset", "submit"
+  ]);
 
   if (
     active.tagName === "TEXTAREA" ||
-    (active.tagName === "INPUT" &&
-      /^(text|search|url|tel|password|email)$/i.test(active.type))
+    (active.tagName === "INPUT" && !nonTextInputTypes.has((active.type || "text").toLowerCase()))
   ) {
     const start = active.selectionStart ?? active.value.length;
     const end = active.selectionEnd ?? active.value.length;
@@ -110,8 +119,22 @@ function insertTextIntoPage(text) {
   }
 
   if (active.isContentEditable) {
-    document.execCommand("insertText", false, text);
-    return true;
+    try {
+      const dt = new DataTransfer();
+      dt.setData("text/plain", text);
+      const pasteEvent = new ClipboardEvent("paste", {
+        clipboardData: dt,
+        bubbles: true,
+        cancelable: true
+      });
+      const notCanceled = active.dispatchEvent(pasteEvent);
+      if (!notCanceled) {
+        return true;
+      }
+    } catch {
+      // Fallback to execCommand below
+    }
+    return document.execCommand("insertText", false, text);
   }
 
   return false;
@@ -128,12 +151,12 @@ async function pasteToActiveTab(n) {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab && tab.id) {
-      const [{ result }] = await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
+      const results = await chrome.scripting.executeScript({
+        target: { tabId: tab.id, allFrames: true },
         func: insertTextIntoPage,
         args: [text]
       });
-      if (result) {
+      if (results && results.some((r) => r.result)) {
         window.close();
         return;
       }
