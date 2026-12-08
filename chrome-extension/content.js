@@ -146,8 +146,10 @@
         return;
       }
 
-      // Alt+Shift+0..9 -> Paste slot into active field
-      if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey) {
+      // Alt+Shift+0..9 or Ctrl+Alt+0..9 -> Paste slot into active field
+      const isAltShiftPaste = e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey;
+      const isCtrlAltPaste = e.ctrlKey && e.altKey && !e.shiftKey && !e.metaKey;
+      if (isAltShiftPaste || isCtrlAltPaste) {
         e.preventDefault();
         e.stopPropagation();
         const targetEl = getDeepActiveElement();
