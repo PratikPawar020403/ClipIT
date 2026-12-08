@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "MultiClip",
   "version": "1.2.0",
-  "description": "10-slot clipboard manager synced with the MultiClip Windows app (with local browser fallback).",
+  "description": "10-slot clipboard manager. Copy: Ctrl+Q+0-9 | Paste: Ctrl+O+0-9 | Popup: Alt+Shift+M",
   "permissions": [
     "storage",
     "activeTab",

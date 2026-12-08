@@ -108,7 +108,7 @@ class TestChromeExtensionE2E(unittest.TestCase):
         time.sleep(0.4)
 
     def _paste_slot(self, digit):
-        self.page.keyboard.press("Control+KeyP")
+        self.page.keyboard.press("Control+KeyO")
         self.page.keyboard.press(f"Digit{digit}")
         time.sleep(0.4)
 

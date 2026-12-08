@@ -184,7 +184,7 @@
     (e) => {
       if (e.repeat) return;
 
-      // Leader key: Ctrl+Q (copy) or Ctrl+P (paste)
+      // Leader key: Ctrl+Q (copy) or Ctrl+O (paste)
       if (e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey) {
         if (e.code === "KeyQ") {
           e.preventDefault();
@@ -193,7 +193,7 @@
           showToast("MultiClip Copy: press 0-9");
           return;
         }
-        if (e.code === "KeyP") {
+        if (e.code === "KeyO") {
           e.preventDefault();
           e.stopPropagation();
           setPending("paste");
