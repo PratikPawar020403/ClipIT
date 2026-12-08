@@ -1,0 +1,150 @@
+(() => {
+  function getSlotFromEvent(e) {
+    if (e.code && e.code.startsWith("Digit")) {
+      return Number(e.code.slice(5));
+    }
+    if (e.code && e.code.startsWith("Numpad") && /^Numpad[0-9]$/.test(e.code)) {
+      return Number(e.code.slice(6));
+    }
+    return null;
+  }
+
+  function getPageSelection() {
+    const active = document.activeElement;
+    if (
+      active &&
+      (active.tagName === "TEXTAREA" ||
+        (active.tagName === "INPUT" &&
+          /^(text|search|url|tel|password|email)$/i.test(active.type || "text")))
+    ) {
+      const start = active.selectionStart ?? 0;
+      const end = active.selectionEnd ?? 0;
+      if (end > start) return active.value.slice(start, end);
+    }
+    return window.getSelection ? window.getSelection().toString() : "";
+  }
+
+  function insertTextIntoPage(text) {
+    let active = document.activeElement;
+    while (active && active.shadowRoot && active.shadowRoot.activeElement) {
+      active = active.shadowRoot.activeElement;
+    }
+    if (!active || active === document.body || active === document.documentElement) {
+      return false;
+    }
+
+    const nonTextInputTypes = new Set([
+      "button", "checkbox", "color", "file", "hidden",
+      "image", "radio", "range", "reset", "submit"
+    ]);
+
+    if (
+      active.tagName === "TEXTAREA" ||
+      (active.tagName === "INPUT" &&
+        !nonTextInputTypes.has((active.type || "text").toLowerCase()))
+    ) {
+      const start = active.selectionStart ?? active.value.length;
+      const end = active.selectionEnd ?? active.value.length;
+      active.setRangeText(text, start, end, "end");
+      active.dispatchEvent(new Event("input", { bubbles: true }));
+      active.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    }
+
+    if (active.isContentEditable) {
+      try {
+        const dt = new DataTransfer();
+        dt.setData("text/plain", text);
+        const pasteEvent = new ClipboardEvent("paste", {
+          clipboardData: dt,
+          bubbles: true,
+          cancelable: true
+        });
+        const notCanceled = active.dispatchEvent(pasteEvent);
+        if (!notCanceled) {
+          return true;
+        }
+      } catch {
+        // Fallback to execCommand below
+      }
+      return document.execCommand("insertText", false, text);
+    }
+
+    return false;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    if (!document.body) return;
+    let el = document.getElementById("multiclip-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "multiclip-toast";
+      Object.assign(el.style, {
+        position: "fixed",
+        bottom: "16px",
+        right: "16px",
+        zIndex: "2147483647",
+        background: "#1f2328",
+        color: "#ffffff",
+        fontFamily: "Segoe UI, system-ui, sans-serif",
+        fontSize: "12px",
+        padding: "6px 10px",
+        borderRadius: "6px",
+        boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
+        pointerEvents: "none",
+        opacity: "0",
+        transition: "opacity 0.15s ease"
+      });
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.opacity = "1";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.style.opacity = "0";
+    }, 1400);
+  }
+
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.repeat) return;
+      const slot = getSlotFromEvent(e);
+      if (slot === null) return;
+
+      // Ctrl+Shift+0..9 -> Copy selection to slot
+      if (e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey) {
+        const text = getPageSelection();
+        if (!text) return;
+        e.preventDefault();
+        e.stopPropagation();
+        chrome.runtime.sendMessage({ type: "SAVE_SLOT", slot, text }, () => {
+          void chrome.runtime.lastError;
+          showToast(`MultiClip: Saved to Slot ${slot}`);
+        });
+        return;
+      }
+
+      // Alt+Shift+0..9 -> Paste slot into active field
+      if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        e.stopPropagation();
+        chrome.runtime.sendMessage({ type: "LOAD_SLOT", slot }, (resp) => {
+          void chrome.runtime.lastError;
+          const text = resp && resp.text ? resp.text : "";
+          if (!text) {
+            showToast(`MultiClip: Slot ${slot} is empty`);
+            return;
+          }
+          const ok = insertTextIntoPage(text);
+          if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(() => {});
+            showToast(`MultiClip: Copied Slot ${slot} (press Ctrl+V)`);
+          }
+        });
+      }
+    },
+    true
+  );
+})();

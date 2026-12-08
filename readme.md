@@ -59,7 +59,7 @@ The `chrome-extension/` folder provides a Manifest V3 browser extension that syn
 1. Open `chrome://extensions` (or `edge://extensions`).
 2. Enable **Developer mode** (top right).
 3. Click **Load unpacked** and select the `chrome-extension` folder.
-4. Default extension shortcuts: `Alt+Shift+M` (open popup), `Ctrl+Shift+1` (copy selection to slot 1), `Alt+Shift+1` (paste slot 1). Chrome caps default shortcuts at 4, so bind slots `0` and `2–9` at `chrome://extensions/shortcuts` (or run `MultiClip.py` for all `0–9` system-wide).
+4. Extension shortcuts (work on all webpages for slots `0–9`): `Ctrl+Shift+0..9` (copy selection), `Alt+Shift+0..9` (paste into active field), and `Alt+Shift+M` (open popup).
 
 ## Known limitations
 

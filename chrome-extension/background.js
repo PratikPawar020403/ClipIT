@@ -119,6 +119,22 @@ function insertTextIntoPage(text) {
   return false;
 }
 
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (!msg || !msg.type) return false;
+
+  if (msg.type === "SAVE_SLOT") {
+    saveSlot(msg.slot, msg.text).then(() => sendResponse({ ok: true }));
+    return true;
+  }
+
+  if (msg.type === "LOAD_SLOT") {
+    loadSlot(msg.slot).then((text) => sendResponse({ text }));
+    return true;
+  }
+
+  return false;
+});
+
 chrome.commands.onCommand.addListener(async (command) => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab || !tab.id) return;
