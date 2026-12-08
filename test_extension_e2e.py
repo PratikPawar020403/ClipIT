@@ -102,26 +102,32 @@ class TestChromeExtensionE2E(unittest.TestCase):
         loc = self.page.locator("#multiclip-toast")
         return loc.inner_text() if loc.count() else ""
 
+    def _copy_slot(self, digit):
+        self.page.keyboard.press("Control+KeyQ")
+        self.page.keyboard.press(f"Digit{digit}")
+        time.sleep(0.4)
+
+    def _paste_slot(self, digit):
+        self.page.keyboard.press("Control+KeyP")
+        self.page.keyboard.press(f"Digit{digit}")
+        time.sleep(0.4)
+
     def test_1_copy_and_paste_textarea_input_contenteditable(self):
         self._select_element_text("#src")
-        self.page.keyboard.press("Control+Alt+Digit1")
-        time.sleep(0.4)
+        self._copy_slot(1)
         self.assertEqual(self._toast_text(), "MultiClip: Saved to Slot 1")
 
         self.page.click("#ta")
-        self.page.keyboard.press("Alt+Shift+Digit1")
-        time.sleep(0.4)
+        self._paste_slot(1)
         self.assertEqual(self.page.input_value("#ta"), "ClipIT_Text_1")
 
         self.page.fill("#inp", "")
         self.page.click("#inp")
-        self.page.keyboard.press("Alt+Shift+Digit1")
-        time.sleep(0.4)
+        self._paste_slot(1)
         self.assertEqual(self.page.input_value("#inp"), "ClipIT_Text_1")
 
         self.page.click("#ce")
-        self.page.keyboard.press("Alt+Shift+Digit1")
-        time.sleep(0.4)
+        self._paste_slot(1)
         self.assertEqual(self.page.locator("#ce").inner_text().strip(), "ClipIT_Text_1")
 
     def test_2_copy_from_selected_input_value(self):
@@ -133,36 +139,30 @@ class TestChromeExtensionE2E(unittest.TestCase):
                 el.setSelectionRange(0, el.value.length);
             }"""
         )
-        self.page.keyboard.press("Control+Alt+Digit2")
-        time.sleep(0.4)
+        self._copy_slot(2)
         self.assertEqual(self._toast_text(), "MultiClip: Saved to Slot 2")
 
         self.page.fill("#ta", "")
         self.page.click("#ta")
-        self.page.keyboard.press("Alt+Shift+Digit2")
-        time.sleep(0.4)
+        self._paste_slot(2)
         self.assertEqual(self.page.input_value("#ta"), "FromInputSlot2")
 
     def test_3_paste_inside_iframe(self):
         self._select_element_text("#src")
-        self.page.keyboard.press("Control+Alt+Digit3")
-        time.sleep(0.4)
+        self._copy_slot(3)
 
         frame = self.page.frame_locator("#subframe")
         frame.locator("#frame-inp").click()
-        self.page.keyboard.press("Alt+Shift+Digit3")
-        time.sleep(0.4)
+        self._paste_slot(3)
         self.assertEqual(frame.locator("#frame-inp").input_value(), "ClipIT_Text_1")
 
     def test_4_paste_inside_shadow_dom(self):
         self._select_element_text("#src")
-        self.page.keyboard.press("Control+Alt+Digit4")
-        time.sleep(0.4)
+        self._copy_slot(4)
         self.assertEqual(self._toast_text(), "MultiClip: Saved to Slot 4")
 
         self.page.locator("#shadow-inp").click()
-        self.page.keyboard.press("Alt+Shift+Digit4")
-        time.sleep(0.4)
+        self._paste_slot(4)
         val = self.page.evaluate(
             """() => document.getElementById("shadow-host")
                 .shadowRoot.getElementById("shadow-inp").value"""
@@ -172,28 +172,24 @@ class TestChromeExtensionE2E(unittest.TestCase):
     def test_5_empty_slot_paste_shows_toast(self):
         self.page.fill("#ta", "")
         self.page.click("#ta")
-        self.page.keyboard.press("Alt+Shift+Digit9")
-        time.sleep(0.4)
+        self._paste_slot(9)
         self.assertEqual(self._toast_text(), "MultiClip: Slot 9 is empty")
         self.assertEqual(self.page.input_value("#ta"), "")
 
     def test_6_persistence_across_page_reload(self):
         self._select_element_text("#src")
-        self.page.keyboard.press("Control+Alt+Digit5")
-        time.sleep(0.4)
+        self._copy_slot(5)
         self.assertEqual(self._toast_text(), "MultiClip: Saved to Slot 5")
 
         self.page.reload()
         self.page.wait_for_load_state("networkidle")
         self.page.click("#ta")
-        self.page.keyboard.press("Alt+Shift+Digit5")
-        time.sleep(0.4)
+        self._paste_slot(5)
         self.assertEqual(self.page.input_value("#ta"), "ClipIT_Text_1")
 
     def test_7_popup_paste_after_blur(self):
         self._select_element_text("#src")
-        self.page.keyboard.press("Control+Alt+Digit6")
-        time.sleep(0.4)
+        self._copy_slot(6)
 
         self.page.fill("#ta", "")
         self.page.click("#ta")

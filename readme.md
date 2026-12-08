@@ -59,7 +59,7 @@ The `chrome-extension/` folder provides a Manifest V3 browser extension that syn
 1. Open `chrome://extensions` (or `edge://extensions`).
 2. Enable **Developer mode** (top right).
 3. Click **Load unpacked** and select the `chrome-extension` folder.
-4. Extension shortcuts (work on all webpages for slots `0–9`): `Ctrl+Alt+0..9` (copy selection), `Alt+Shift+0..9` (paste into active field), and `Alt+Shift+M` (open popup).
+4. Extension shortcuts (work on all webpages for slots `0–9`): `Ctrl+Q` then `0..9` (copy selection), `Ctrl+P` then `0..9` (paste into active field; `Ctrl+Shift+P` still opens print), and `Alt+Shift+M` (open popup).
 
 ## Known limitations
 

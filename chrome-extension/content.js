@@ -162,19 +162,64 @@
     });
   }
 
+  let pendingAction = null; // "copy" | "paste" | null
+  let pendingTimer = null;
+
+  function clearPending() {
+    pendingAction = null;
+    clearTimeout(pendingTimer);
+    pendingTimer = null;
+  }
+
+  function setPending(mode) {
+    pendingAction = mode;
+    clearTimeout(pendingTimer);
+    pendingTimer = setTimeout(() => {
+      pendingAction = null;
+    }, 1500);
+  }
+
   window.addEventListener(
     "keydown",
     (e) => {
       if (e.repeat) return;
-      const slot = getSlotFromEvent(e);
-      if (slot === null) return;
 
-      // Ctrl+Alt+0..9 -> Copy selection to slot
-      if (e.ctrlKey && e.altKey && !e.shiftKey && !e.metaKey) {
+      // Leader key: Ctrl+Q (copy) or Ctrl+P (paste)
+      if (e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey) {
+        if (e.code === "KeyQ") {
+          e.preventDefault();
+          e.stopPropagation();
+          setPending("copy");
+          showToast("MultiClip Copy: press 0-9");
+          return;
+        }
+        if (e.code === "KeyP") {
+          e.preventDefault();
+          e.stopPropagation();
+          setPending("paste");
+          showToast("MultiClip Paste: press 0-9");
+          return;
+        }
+      }
+
+      const slot = getSlotFromEvent(e);
+      if (slot === null) {
+        if (pendingAction && !["ControlLeft", "ControlRight", "ShiftLeft", "ShiftRight"].includes(e.code)) {
+          clearPending();
+        }
+        return;
+      }
+
+      // Copy: Ctrl+Q then 0-9 (or held together)
+      if (pendingAction === "copy") {
+        clearPending();
         const text = getPageSelection();
-        if (!text) return;
         e.preventDefault();
         e.stopPropagation();
+        if (!text) {
+          showToast("MultiClip: Nothing selected");
+          return;
+        }
         if (typeof chrome === "undefined" || !chrome.runtime || !chrome.runtime.id) {
           showToast("MultiClip updated — refresh this tab");
           return;
@@ -190,8 +235,9 @@
         return;
       }
 
-      // Alt+Shift+0..9 -> Paste slot into active field
-      if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey) {
+      // Paste: Ctrl+P then 0-9 (or held together)
+      if (pendingAction === "paste") {
+        clearPending();
         e.preventDefault();
         e.stopPropagation();
         const targetEl = getDeepActiveElement();
