@@ -18,7 +18,7 @@ A "MC" icon appears in your system tray (you may need to click the little ^ arro
 | Action | Hotkey |
 |---|---|
 | Save current selection to slot N | Ctrl+Shift+N (N = 1-9, and Ctrl+Shift+0 for slot 0) |
-| Paste slot N | Ctrl+Alt+N (and Ctrl+Alt+0 for slot 0) |
+| Paste slot N | Alt+Shift+N (and Alt+Shift+0 for slot 0) |
 | Open the MultiClip window | Ctrl+Alt+M, or click the tray icon |
 
 In the window you can view every slot, edit its text directly, delete a
@@ -59,7 +59,7 @@ The `chrome-extension/` folder provides a Manifest V3 browser extension that syn
 1. Open `chrome://extensions` (or `edge://extensions`).
 2. Enable **Developer mode** (top right).
 3. Click **Load unpacked** and select the `chrome-extension` folder.
-4. Default extension shortcuts: `Alt+Shift+M` (open popup), `Alt+Shift+1` (save selection to slot 1), `Alt+Shift+2` (paste slot 1). Customize more slots at `chrome://extensions/shortcuts`.
+4. Default extension shortcuts: `Alt+Shift+M` (open popup), `Ctrl+Shift+1` (copy selection to slot 1), `Alt+Shift+1` (paste slot 1). Chrome caps default shortcuts at 4, so bind slots `0` and `2–9` at `chrome://extensions/shortcuts` (or run `MultiClip.py` for all `0–9` system-wide).
 
 ## Known limitations
 

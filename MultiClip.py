@@ -3,7 +3,7 @@ MultiClip — a 10-slot clipboard manager for Windows.
 
 Hotkeys (default):
     Ctrl+Shift+1..9, Ctrl+Shift+0 -> copy the current selection into slot 1..9 / 0
-    Ctrl+Alt+1..9, Ctrl+Alt+0     -> paste the contents of slot 1..9 / 0
+    Alt+Shift+1..9, Alt+Shift+0   -> paste the contents of slot 1..9 / 0
     Ctrl+Alt+M                    -> open the MultiClip window
 
 Runs as a system tray icon. Clips persist to disk between restarts.
@@ -296,8 +296,8 @@ def paste_from_slot(n):
                 time.sleep(0.05)
 
                 # Release the keys you're holding so they don't interfere with Ctrl+V
-                keyboard.release("ctrl")
                 keyboard.release("alt")
+                keyboard.release("shift")
                 keyboard.release(str(n))
 
                 keyboard.send("ctrl+v")
@@ -388,7 +388,7 @@ def open_popup():
     )
     ttk.Label(
         outer,
-        text="Ctrl+Shift+1-9/0 save · Ctrl+Alt+1-9/0 paste · edits auto-save · Esc closes",
+        text="Ctrl+Shift+1-9/0 save · Alt+Shift+1-9/0 paste · edits auto-save · Esc closes",
         foreground="#666666",
     ).pack(anchor="w", pady=(0, 8))
 
@@ -607,9 +607,9 @@ def show_popup_threadsafe():
 def register_hotkeys():
     for i in range(1, 10):
         keyboard.add_hotkey(f"ctrl+shift+{i}", lambda n=i: save_to_slot(n), suppress=True)
-        keyboard.add_hotkey(f"ctrl+alt+{i}", lambda n=i: paste_from_slot(n), suppress=True)
+        keyboard.add_hotkey(f"alt+shift+{i}", lambda n=i: paste_from_slot(n), suppress=True)
     keyboard.add_hotkey("ctrl+shift+0", lambda: save_to_slot(0), suppress=True)
-    keyboard.add_hotkey("ctrl+alt+0", lambda: paste_from_slot(0), suppress=True)
+    keyboard.add_hotkey("alt+shift+0", lambda: paste_from_slot(0), suppress=True)
     keyboard.add_hotkey(OPEN_POPUP_HOTKEY, show_popup_threadsafe, suppress=True)
 
 

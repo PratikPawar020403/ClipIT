@@ -38,19 +38,33 @@
     },
     "save-slot-1": {
       "suggested_key": {
-        "default": "Alt+Shift+1"
+        "default": "Ctrl+Shift+1"
       },
-      "description": "Save current selection to Slot 1"
+      "description": "Copy selection to Slot 1"
     },
     "paste-slot-1": {
       "suggested_key": {
-        "default": "Alt+Shift+2"
+        "default": "Alt+Shift+1"
       },
       "description": "Paste Slot 1 into active field"
     },
-    "save-slot-2": { "description": "Save current selection to Slot 2" },
+    "save-slot-0": { "description": "Copy selection to Slot 0" },
+    "paste-slot-0": { "description": "Paste Slot 0 into active field" },
+    "save-slot-2": { "description": "Copy selection to Slot 2" },
     "paste-slot-2": { "description": "Paste Slot 2 into active field" },
-    "save-slot-3": { "description": "Save current selection to Slot 3" },
-    "paste-slot-3": { "description": "Paste Slot 3 into active field" }
+    "save-slot-3": { "description": "Copy selection to Slot 3" },
+    "paste-slot-3": { "description": "Paste Slot 3 into active field" },
+    "save-slot-4": { "description": "Copy selection to Slot 4" },
+    "paste-slot-4": { "description": "Paste Slot 4 into active field" },
+    "save-slot-5": { "description": "Copy selection to Slot 5" },
+    "paste-slot-5": { "description": "Paste Slot 5 into active field" },
+    "save-slot-6": { "description": "Copy selection to Slot 6" },
+    "paste-slot-6": { "description": "Paste Slot 6 into active field" },
+    "save-slot-7": { "description": "Copy selection to Slot 7" },
+    "paste-slot-7": { "description": "Paste Slot 7 into active field" },
+    "save-slot-8": { "description": "Copy selection to Slot 8" },
+    "paste-slot-8": { "description": "Paste Slot 8 into active field" },
+    "save-slot-9": { "description": "Copy selection to Slot 9" },
+    "paste-slot-9": { "description": "Paste Slot 9 into active field" }
   }
 }
